@@ -2,35 +2,105 @@
 
 > **Every rep moves you forward.**
 
-REPUBLIC is a mobile-first, dark-themed social fitness and habit-building web application designed for college students and young adults (18–25) who are beginning their fitness journey. It combines **AI-adaptive daily workouts**, **forgiving Comeback Mode**, and **collaborative squad missions** so fitness feels approachable, personal, social, and guilt-free.
+[![Live App](https://img.shields.io/badge/Live%20App-republic--woad.vercel.app-B7FF00?style=flat-square&labelColor=050706)](https://republic-woad.vercel.app)
+[![Backend API](https://img.shields.io/badge/API-republic--api.onrender.com-B7FF00?style=flat-square&labelColor=050706)](https://republic-api.onrender.com/docs)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.12-101A10?style=flat-square&labelColor=050706)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React%2018-Vite%206-101A10?style=flat-square&labelColor=050706)](https://vite.dev)
 
 ---
 
-## Product Highlights
+## Live Links
 
-- **Instant Demo Experience:** Click **Explore Demo (Instant Access)** on the welcome screen — no signup or external API keys required.
-- **9 Complete Mobile-First Screens** (centered `430px` smartphone shell on desktop):
-  1. **Onboarding** — Welcome screen + concise 3-step profile setup (name, age, experience, goals, duration, equipment, days, activity level).
-  2. **Home Dashboard** — Greeting, daily motivation, Today's Workout hero card, streak counter, weekly goal ring, squad mission preview, and Comeback Mode alert banner when inactive.
-  3. **AI Personalized Workout** — Live session timer with pause/resume, exercise completion toggles, warmup & cooldown accordions, safety note, honest AI engine badge, and real-time **Adjust My Plan** modal.
-  4. **Workout Completion** — Celebration screen with XP earned, streak update, squad contribution, newly unlocked badges, and squad share action.
-  5. **Squads** — Create squads, join by invite code (demo code: `REP120`), view member contributions, and browse the live squad activity feed.
-  6. **Squad Missions** — Collaborative weekly challenges (e.g., *The 120-Minute Squad Challenge*) with collective progress, days/minutes remaining, direct contribution check-in, completion celebration, and ability to launch new missions.
-  7. **Comeback Mode** — Zero-guilt restart flow (*"Hey, it's okay. Progress isn't a straight line."*), adjusted schedule, gentle 10–15 min restart workout, plus a reviewer **Demo Inactivity Toggle** to simulate 4 missed days.
-  8. **Progress & Achievements** — XP level bar, Recharts weekly active-minute bar chart, workout completion history, and 6 unlockable milestone badges.
-  9. **Profile & Settings** — Editable training preferences, personal stats, transparent AI & DB status panel, Reset Demo Data, and switch profile.
+- **Live Web App (public, no login required):** https://republic-woad.vercel.app
+- **Backend API (Render):** https://republic-api.onrender.com
+- **Interactive API Docs (Swagger UI):** https://republic-api.onrender.com/docs
+- **Health & Engine Transparency Endpoint:** https://republic-api.onrender.com/api/health
+- **GitHub Repository:** https://github.com/Pragatigupta2508/republic
+
+> **Note:** On Render's free tier, the backend sleeps after ~15 minutes of inactivity, so the first request after idle may take ~30–50 seconds to wake up.
+
+---
+
+## Problem Statement
+
+College students and young adults (18–25) who are new to fitness struggle with consistency because traditional trackers feel generic, lonely, and punishing:
+
+- **Generic plans** ignore dorm spaces, limited equipment, and variable schedules.
+- **Solo accountability** makes skipping easy when deadlines pile up.
+- **All-or-nothing streaks** turn a few missed days into guilt and drop-off.
+
+**REPUBLIC** pairs **adaptive, beginner-friendly workouts** with **collaborative squad missions** and **forgiving Comeback Mode** so showing up feels approachable, social, and sustainable.
+
+---
+
+## Core Features
+
+1. **Instant Demo Mode (Zero Login Wall):** One tap on **Explore Demo (Instant Access)** loads Maya Lin's starter profile, 2-week workout history, **Dawn Movers** squad (`REP120`), active **120-Minute Squad Challenge**, and Comeback Mode preview.
+2. **Onboarding (3 short steps):** Captures name, age, experience level, goals, available duration (`10 / 20 / 30 / 45 min`), equipment (`none / dumbbells / full_gym`), preferred days, and activity level.
+3. **Home Dashboard:** Personalized greeting, Today's Workout hero card, forgiving streak counter, weekly goal ring, squad mission preview, and Comeback Mode alert banner when inactive.
+4. **Adaptive Workouts:** Live session timer with pause/resume, interactive exercise checklist, warm-up & cooldown accordions, safety reminders, **Adjust My Plan** modal (time, equipment, energy), and post-workout feedback (`too_easy / just_right / challenging`).
+5. **Workout Completion:** Celebration screen displaying XP earned, streak status, automatic squad mission minutes added, and newly unlocked achievement badges.
+6. **Squads & Collaborative Missions:** Create squads, join with invite code (demo: `REP120`), view team activity, contribute active minutes directly, celebrate mission completion (`120 / 120 min`), and launch new weekly missions.
+7. **Comeback Mode:** Guilt-free recovery screen (*"Hey, it's okay. Progress isn't a straight line."*) with adjusted schedule, gentle 10–15 min restart session, and a reviewer **Demo Inactivity Toggle**.
+8. **Progress & Achievements:** XP & level bar, Recharts 7-day active-minute bar chart, workout history, and 6 unlockable milestone badges.
+9. **Profile & Engine Transparency:** Editable training preferences, personal stats, live AI/database status disclosure, and **Reset Demo Data**.
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  U["Reviewer / Student (Mobile or Desktop Browser)"] --> V["Vercel CDN (React 18 + Vite + Tailwind + Recharts)"]
+  V -->|"HTTPS REST API (VITE_API_URL)"| R["Render Web Service (FastAPI + Pydantic v2)"]
+  R --> AI["AI Personalization Service (ai_engine.py)"]
+  AI -->|"Active Now (AI_PROVIDER=none)"| FB["Deterministic Rule-Based Fallback Engine"]
+  AI -.->|"Optional when key set"| LLM["Gemini / OpenAI-Compatible API"]
+  R --> DB["PyMongo Database Adapter"]
+  DB -->|"Active Now (MONGO_URI unset)"| JSON["Local JSON Store (republic_store.json)"]
+  DB -.->|"Optional when MONGO_URI set"| ATLAS["MongoDB Atlas"]
+```
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| Layer | Technologies |
 | --- | --- |
 | **Frontend** | React 18, Vite 6, Tailwind CSS 3, React Router 6, Lucide React, Recharts, Axios |
-| **Backend** | Python, FastAPI, Pydantic v2, Uvicorn, HTTPX |
-| **Database** | MongoDB via PyMongo (with automatic thread-safe persistent JSON document fallback if `MONGO_URI` is unset/unreachable) |
-| **AI Engine** | Configurable LLM provider (`gemini` or `openai`-compatible) with strict Pydantic JSON validation and an honest deterministic fallback engine |
-| **Deployment** | Frontend → Vercel (`frontend/vercel.json`) · Backend → Render (`render.yaml`, `backend/Procfile`) · DB → MongoDB Atlas |
+| **Backend** | Python 3.12.7, FastAPI, Pydantic v2, Uvicorn, HTTPX |
+| **Database Layer** | PyMongo adapter with automatic local JSON fallback store |
+| **AI Service** | Provider-agnostic engine (`gemini` / `openai` / `deterministic_fallback`) with Pydantic JSON validation |
+| **Hosting** | Vercel (Frontend), Render Free Blueprint (Backend), GitHub (Source) |
+| **Design System** | Mobile-first `430px` shell · `#050706` background · `#101A10` glow · `#0E1410→#151F16` cards · `#B7FF00` accent · Manrope |
+
+---
+
+## Screenshots
+
+Genuine mobile-viewport (`390×844`) screenshots captured from the live deployed app (`https://republic-woad.vercel.app`) are included in the submission folder under `Screenshots/`:
+
+- `01_welcome.png` — Welcome & Instant Demo entry
+- `02_home.png` — Home Dashboard & Dawn Movers preview
+- `03_workout.png` — Interactive AI Personalized Workout
+- `04_adapt_modal.png` — Real-time *Adjust My Plan* modal
+- `05_complete.png` — Workout Completion Celebration
+- `06_progress.png` — Progress Dashboard, Recharts bar chart & XP
+- `07_squads.png` — Squads (`Dawn Movers`, code `REP120`)
+- `08_mission.png` — *The 120-Minute Squad Challenge*
+- `09_comeback.png` — Forgiving Comeback Mode
+- `10_profile.png` — Profile & *Engine Transparency*
+
+---
+
+## AI Implementation & Transparency (Honest Disclosure)
+
+REPUBLIC separates workout personalization into a dedicated service (`backend/app/services/ai_engine.py`):
+
+- **Currently Active in Production:** `AI_PROVIDER=none` → **deterministic, profile- and history-aware rule-based engine** that filters a 22-exercise library by equipment and fitness level, scores goals, penalizes recently repeated moves (`-3`), adapts volume from prior feedback (`too_easy` / `just_right` / `challenging`), and scales down intensity in Comeback Mode.
+- **Ready for Live LLM:** `gemini` and `openai`-compatible callers with strict Pydantic schema validation (`StructuredAIWorkoutDraft`) are implemented and automatically fall back to deterministic rules if keys are absent or responses fail validation.
+- **Always Disclosed:** Every workout and `GET /api/health` explicitly return `generation_source` (`llm_gemini`, `llm_openai`, or `deterministic_fallback`), surfaced in the UI under Workout header and **Profile → Engine Transparency**.
+- **Safety:** General fitness guidance only — never diagnoses conditions, prescribes diets, or promises weight-loss outcomes.
 
 ---
 
@@ -40,44 +110,29 @@ REPUBLIC is a mobile-first, dark-themed social fitness and habit-building web ap
 republic/
 ├── frontend/
 │   ├── src/
-│   │   ├── components/      # BrandMark, LoadingState, Toast, ProgressRing, BadgeIcon
-│   │   ├── context/         # AppContext (session, demo bootstrap, refresh, toasts)
-│   │   ├── layouts/         # MobileShell (430px desktop frame + glass bottom nav)
-│   │   ├── pages/           # All 9 product screens
-│   │   ├── services/        # Axios API client
-│   │   └── utils/           # Formatting helpers
-│   ├── index.html
-│   ├── package.json
-│   ├── tailwind.config.js
-│   ├── vercel.json
-│   ├── vite.config.js
+│   │   ├── components/   # BrandMark, LoadingState, ModalPortal, Toast, ProgressRing, BadgeIcon
+│   │   ├── context/      # AppContext (session, demo bootstrap, refresh, toasts)
+│   │   ├── layouts/      # MobileShell (430px centered shell + floating glass bottom nav)
+│   │   ├── pages/        # All 9 product screens
+│   │   ├── services/     # Axios API client (VITE_API_URL normalized)
+│   │   └── utils/        # Date, label, and motivation formatters
+│   ├── vercel.json       # SPA rewrites for React Router
 │   └── .env.example
 ├── backend/
 │   ├── app/
-│   │   ├── api/             # users, workouts, ai, squads, missions, progress, demo
-│   │   ├── core/            # config, logging
-│   │   ├── database/        # MongoDB adapter + persistent local JSON store fallback
-│   │   ├── models/          # Exercise library, achievements catalog, demo constants
-│   │   ├── schemas/         # Pydantic request/response & LLM validation schemas
-│   │   ├── services/        # ai_engine, workout_service, squad_service, progress_service, seed_service
-│   │   └── main.py          # FastAPI entrypoint with lifespan seeding & CORS
+│   │   ├── api/          # users, workouts, ai, squads, missions, progress, demo
+│   │   ├── core/         # config, logging
+│   │   ├── database/     # PyMongo + local JSON fallback adapter
+│   │   ├── models/       # Exercise library, achievements catalog, demo constants
+│   │   ├── schemas/      # Pydantic request/response & LLM validation schemas
+│   │   ├── services/     # ai_engine, workout_service, squad_service, progress_service, seed_service
+│   │   └── main.py       # FastAPI entrypoint, CORS, seeding, /api/health
 │   ├── requirements.txt
 │   ├── Procfile
 │   └── .env.example
-├── render.yaml
+├── render.yaml           # Render Free Blueprint config (Python 3.12.7)
 └── README.md
 ```
-
----
-
-## AI Implementation & Honesty Note
-
-REPUBLIC implements a dedicated personalization service (`backend/app/services/ai_engine.py`) rather than a generic chatbot:
-
-- **Live LLM mode:** Set `AI_PROVIDER=gemini` with `GEMINI_API_KEY` (or `AI_PROVIDER=openai` with `OPENAI_API_KEY`) in `backend/.env`. Every model output is validated strictly against the Pydantic `StructuredAIWorkoutDraft` schema before being normalized and persisted.
-- **Deterministic fallback mode:** When no API key is configured (or if an upstream call fails/returns invalid JSON), the backend transparently uses a history- and profile-aware rule-based engine considering fitness level, goals, available time, equipment, previous workout repetition, recent feedback (`too_easy` / `just_right` / `challenging`), and inactivity length.
-- **Honest labeling:** Every workout and `/api/health` explicitly reports `generation_source` (`llm_gemini`, `llm_openai`, or `deterministic_fallback`) and displays it in the UI (Workout header badge and Profile → Engine Transparency).
-- **Safety:** Includes non-medical general fitness reminders; never diagnoses health issues, recommends extreme diets, or promises weight-loss outcomes.
 
 ---
 
@@ -94,13 +149,13 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
-cp .env.example .env   # Optional: add MONGO_URI or GEMINI_API_KEY / OPENAI_API_KEY
+cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-- API base: `http://localhost:8000`
-- Interactive Swagger docs: `http://localhost:8000/docs`
-- Health & status check: `http://localhost:8000/api/health`
+- API: `http://localhost:8000`
+- Docs: `http://localhost:8000/docs`
+- Health: `http://localhost:8000/api/health`
 
 ### 2. Frontend (React + Vite)
 
@@ -110,107 +165,55 @@ npm install
 npm run dev
 ```
 
-- App URL: `http://localhost:5173`
-- In local dev, Vite proxies `/api` directly to `http://127.0.0.1:8000`.
+- App: `http://localhost:5173` (proxies `/api` to `http://127.0.0.1:8000` in dev)
 
 ---
 
 ## Environment Variables
 
-### Backend (`backend/.env`)
+### Backend (`backend/.env` or Render env vars)
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `MONGO_URI` | No | *(empty)* | MongoDB Atlas/local URI. Empty triggers persistent local JSON fallback store (`backend/data/republic_store.json`). |
-| `MONGO_DB_NAME` | No | `republic_db` | MongoDB database name. |
-| `AI_PROVIDER` | No | `none` | `gemini`, `openai`, or `none`. |
-| `GEMINI_API_KEY` | No | *(empty)* | Google Gemini API key (backend-only). |
-| `GEMINI_MODEL` | No | `gemini-2.0-flash` | Gemini model ID. |
-| `OPENAI_API_KEY` | No | *(empty)* | OpenAI-compatible API key (backend-only). |
-| `OPENAI_MODEL` | No | `gpt-4o-mini` | OpenAI-compatible model ID. |
-| `OPENAI_BASE_URL` | No | `https://api.openai.com/v1` | Override for compatible endpoints. |
-| `CORS_ORIGINS` | No | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed frontend origins. |
-| `PORT` | No | `8000` | Server port. |
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed frontend origin(s) — production: `https://republic-woad.vercel.app` |
+| `MONGO_URI` | *(empty)* | Optional MongoDB Atlas URI. Empty → local JSON store fallback |
+| `MONGO_DB_NAME` | `republic_db` | MongoDB database name |
+| `AI_PROVIDER` | `none` | `gemini`, `openai`, or `none` |
+| `GEMINI_API_KEY` | *(empty)* | Optional backend-only Google Gemini API key |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Gemini model ID |
+| `OPENAI_API_KEY` | *(empty)* | Optional backend-only OpenAI-compatible key |
+| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI-compatible model ID |
+| `PYTHON_VERSION` | `3.12.7` | Runtime pinned in `render.yaml` |
 
-### Frontend (`frontend/.env`)
+### Frontend (`frontend/.env` or Vercel env vars)
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `VITE_API_URL` | Prod only | *(empty → uses Vite proxy)* | Deployed FastAPI base URL (e.g., `https://republic-api.onrender.com`). |
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_URL` | *(empty → Vite proxy)* | Deployed FastAPI base URL (`https://republic-api.onrender.com`) |
 
 ---
 
 ## Key REST API Endpoints
 
-### Users
-- `POST /api/users` — Create user profile from onboarding
-- `GET /api/users/{user_id}` — Fetch profile
-- `PUT /api/users/{user_id}` — Update training preferences
+Full interactive schemas available at **https://republic-api.onrender.com/docs**:
 
-### Workouts
-- `POST /api/workouts/generate` — Generate & persist a workout
-- `GET /api/workouts/user/{user_id}` — List user workouts
-- `GET /api/workouts/{workout_id}` — Fetch workout details
-- `POST /api/workouts/{workout_id}/complete` — Complete workout, award XP, update streaks, unlock badges, and contribute minutes to active squad mission
-
-### AI Personalization
-- `GET /api/ai/status` — Active AI provider transparency info
-- `GET /api/ai/recommendations?user_id=...` — Recent recommendations & comeback check
-- `POST /api/ai/generate-workout` — Personalized workout generation
-- `POST /api/ai/adapt-workout` — Adapt session for new duration, equipment, or energy
-- `POST /api/ai/comeback-recommendation` — Forgiving restart plan after inactivity
-
-### Squads & Missions
-- `GET /api/squads` — List squads
-- `POST /api/squads` — Create squad + initial weekly mission
-- `POST /api/squads/join` — Join squad using invite code (e.g., `REP120`)
-- `GET /api/squads/{squad_id}` — Enriched squad with members, feed, and active mission
-- `GET /api/squads/{squad_id}/members` — Member list & contributions
-- `POST /api/missions` — Launch a new weekly squad mission
-- `GET /api/missions/{mission_id}` — Enriched mission progress
-- `POST /api/missions/{mission_id}/contribute` — Log active minutes toward mission
-
-### Progress, Achievements & Demo
-- `GET /api/progress/{user_id}` — Streaks, XP/level, weekly chart series, history
-- `GET /api/achievements/{user_id}` — All 6 badges with unlock state
-- `GET /api/demo/bootstrap` — Seed (if needed) and load Maya Lin's demo profile
-- `POST /api/demo/reset` — Reset demo data to clean starter state
-- `POST /api/demo/simulate-comeback/{user_id}` — Toggle 4-day inactivity simulation
+- **Users:** `POST /api/users`, `GET /api/users/{user_id}`, `PUT /api/users/{user_id}`
+- **Workouts:** `POST /api/workouts/generate`, `GET /api/workouts/{workout_id}`, `GET /api/workouts/user/{user_id}`, `POST /api/workouts/{workout_id}/complete`
+- **AI Personalization:** `GET /api/ai/status`, `GET /api/ai/recommendations`, `POST /api/ai/generate-workout`, `POST /api/ai/adapt-workout`, `POST /api/ai/comeback-recommendation`
+- **Squads & Missions:** `GET /api/squads`, `POST /api/squads`, `POST /api/squads/join`, `GET /api/squads/{squad_id}`, `POST /api/missions`, `GET /api/missions/{mission_id}`, `POST /api/missions/{mission_id}/contribute`
+- **Progress & Demo:** `GET /api/progress/{user_id}`, `GET /api/achievements/{user_id}`, `GET /api/demo/bootstrap`, `POST /api/demo/reset`, `POST /api/demo/simulate-comeback/{user_id}`
 
 ---
 
-## Demo Walkthrough
+## Current Limitations
 
-1. Open `http://localhost:5173` and click **Explore Demo (Instant Access)**.
-2. Explore **Home** (`Dawn Movers` squad mission at `92 / 120` min, Maya's `3-day` streak, today's `Beginner Full Body` workout).
-3. Tap **Start Today's Workout** → try **Adapt** to switch duration/equipment/energy → check off exercises → **Finish Workout** → see XP, streak, and automatic squad contribution on the celebration screen.
-4. Open **Progress** to view the live Recharts bar chart and unlocked achievements.
-5. Open **Squads** → **Shared Mission** (`REP120`) → contribute extra minutes to hit `120 / 120` and see the completion celebration banner.
-6. Visit **Comeback Mode** (via Home shortcut) → toggle **Simulate** to trigger the guilt-free banner on Home and start a gentle 12-minute restart session.
-7. Visit **Profile** → verify Engine Transparency → click **Reset Demo Data** to restore the fresh starter state.
+- **Local JSON persistence on Render:** Because `MONGO_URI` is not yet configured, Render persists data to `backend/data/republic_store.json`, which resets on redeploy or free-tier disk refresh.
+- **Deterministic AI fallback active:** Because `AI_PROVIDER=none` (no Gemini/OpenAI key configured), workout generation currently uses rule-based personalization rather than live LLM calls.
+- **Render free-tier cold start:** Initial request after ~15 minutes idle can take ~30–50 seconds.
+- **No user authentication or push reminders:** Designed for frictionless MVP/demo evaluation with browser-stored session IDs.
 
----
+## Future Improvements
 
-## Deployment Guide
-
-### Backend on Render
-1. Push repository to GitHub.
-2. Create a new **Blueprint** on Render pointing to `render.yaml` (or create a Web Service with Root Directory `backend`).
-3. Set `MONGO_URI` (MongoDB Atlas connection string), `CORS_ORIGINS` (your Vercel URL), and optionally `AI_PROVIDER` + API key.
-4. Render automatically health-checks `/api/health`.
-
-### Frontend on Vercel
-1. Import the repo into Vercel and set **Root Directory** to `frontend`.
-2. Add environment variable `VITE_API_URL=https://<your-render-service>.onrender.com`.
-3. Deploy — `frontend/vercel.json` handles React Router SPA rewrites automatically.
-
----
-
-## Database Collections (MongoDB)
-
-- `users` (indexed on `user_id` unique)
-- `workouts` (indexed on `workout_id` unique, `user_id + created_at`)
-- `squads` (indexed on `squad_id` unique, `join_code` unique)
-- `missions` (indexed on `mission_id` unique, `squad_id`)
-- `activity_history` (indexed on `activity_id` unique, `user_id + activity_date`)
-- `achievements` (indexed on `achievement_id` unique, `user_id`)
+- Provision **MongoDB Atlas** and enable live **Gemini API** generation with latency/safety evaluations.
+- Add lightweight auth (Google / magic link) and scheduled workout reminders.
+- Add multi-week progressive plans, exercise form GIFs/cues, and structured user testing with college students.
